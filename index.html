@@ -31,6 +31,7 @@
   }
   button.secondary{background:transparent; color:var(--sub); border:1px solid var(--line); font-weight:500;}
   button:hover{opacity:0.92;}
+  button:disabled{opacity:0.5; cursor:wait;}
   .hint{color:var(--sub); font-size:0.82rem; margin-top:10px;}
   #results{margin-top:4px;}
   .result-item{
@@ -61,6 +62,20 @@
     white-space:pre-wrap; background:#f6f8fa; border:1px solid var(--line); border-radius:8px;
     padding:12px; margin-top:14px; display:none;
   }
+  details.card > summary{cursor:pointer; font-weight:600; font-size:1rem;}
+  .form-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px;}
+  .form-grid label{display:flex; flex-direction:column; gap:4px; font-size:0.84rem; color:var(--sub); font-weight:500;}
+  .form-grid label.wide{grid-column:1 / -1;}
+  .form-grid input, .form-grid select{font:inherit; font-size:0.95rem; color:var(--ink); padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:#fff;}
+  .form-grid input:focus, .form-grid select:focus{outline:2px solid var(--accent); outline-offset:1px;}
+  .req{color:#b3261e;}
+  #addCard h3{font-size:0.95rem; margin:20px 0 6px;}
+  #pendingList{margin:0 0 10px; padding-left:20px; font-size:0.9rem;}
+  .steps{font-size:0.88rem; color:var(--ink); padding-left:20px; line-height:1.6;}
+  .btn-link{align-self:center; color:var(--accent); font-weight:600; font-size:0.95rem;}
+  .r-pending{display:inline-block; font-size:0.72rem; font-weight:700; padding:1px 7px; border-radius:20px; background:#fff4e0; color:var(--warn); margin-left:6px; vertical-align:middle;}
+  #loadError{display:none;}
+  @media (max-width:560px){ .form-grid{grid-template-columns:1fr;} }
   footer{color:var(--sub); font-size:0.78rem; text-align:center; margin-top:28px; line-height:1.5;}
 </style>
 </head>
@@ -76,20 +91,68 @@
       <button id="clearBtn" class="secondary">Clear</button>
       <button id="copyBtn" class="secondary">Copy results</button>
     </div>
-    <div class="hint">Matches against your reference list of 75 Quest tests. Anything not in the list is flagged so you can check it manually on the <a href="https://testdirectory.questdiagnostics.com/test/home" target="_blank" rel="noopener">Quest Test Directory</a>.</div>
+    <div id="loadError" class="r-warn"></div>
+    <div class="hint">Matches against your reference list of <span id="testCount">…</span> Quest tests. Anything not in the list is flagged so you can check it manually on the <a href="https://testdirectory.questdiagnostics.com/test/home" target="_blank" rel="noopener">Quest Test Directory</a>.</div>
   </div>
 
   <div id="results"></div>
   <pre id="summaryOut"></pre>
+
+  <details class="card" id="addCard">
+    <summary>Add a test to the master list</summary>
+    <p class="hint" style="margin-top:12px">Fill this in for any test that comes back "not found." It becomes searchable on this page right away, but it isn't saved until you copy the updated list into <code>tests.json</code> on GitHub (steps below the form).</p>
+    <div class="form-grid">
+      <label><span>Quest test name <span class="req">*</span></span>
+        <input id="f-questName" placeholder="e.g. Folate, RBC"></label>
+      <label><span>Quest order code <span class="req">*</span></span>
+        <input id="f-code" inputmode="numeric" placeholder="e.g. 467"></label>
+      <label>Short name (what you'd type)
+        <input id="f-test" placeholder="e.g. RBC folate — optional"></label>
+      <label>Other names, comma-separated
+        <input id="f-aliases" placeholder="e.g. red cell folate, rbc folic acid"></label>
+      <label>Specimen
+        <select id="f-type"><option>Blood</option><option>Stool</option><option>Urine</option><option>Other</option></select></label>
+      <label>Fasting
+        <select id="f-fasting"><option value="No">No fasting required</option><option value="Recommended">Fasting recommended</option><option value="Yes">Fasting required</option></select></label>
+      <label>Fasting hours
+        <input id="f-hours" inputmode="numeric" placeholder="e.g. 8"></label>
+      <label>Morning draw preferred
+        <select id="f-morning"><option>No</option><option>Yes</option></select></label>
+      <label class="wide">Indication
+        <input id="f-indication" placeholder="e.g. Folate deficiency / anemia"></label>
+      <label class="wide">Special instructions
+        <input id="f-special" placeholder="e.g. Avoid supplements morning of test"></label>
+    </div>
+    <div id="addMsg" class="r-warn" style="display:none"></div>
+    <div class="row">
+      <button id="addBtn">Add test</button>
+      <a id="questCheck" class="r-link" href="https://testdirectory.questdiagnostics.com/test/home" target="_blank" rel="noopener" style="align-self:center;margin:0">Look up this code on Quest →</a>
+    </div>
+
+    <div id="pendingWrap" style="display:none">
+      <h3>Added on this page, not saved yet</h3>
+      <ul id="pendingList"></ul>
+      <ol class="steps">
+        <li>Click <strong>Copy updated list</strong>.</li>
+        <li>Click <strong>Open tests.json on GitHub</strong> (sign in if asked).</li>
+        <li>In GitHub's editor, click inside the file, select everything (Cmd+A) and paste (Cmd+V).</li>
+        <li>Click <strong>Commit changes</strong>. The live site updates in about a minute.</li>
+      </ol>
+      <div class="row">
+        <button id="copyListBtn">Copy updated list</button>
+        <a class="btn-link" href="https://github.com/ManDills/lab-codes/edit/main/tests.json" target="_blank" rel="noopener">Open tests.json on GitHub →</a>
+      </div>
+      <div class="hint">The copied list includes every test this page loaded plus the ones above, so paste it over the whole file. If someone else changed tests.json since you opened this page, reload first so their changes aren't lost.</div>
+    </div>
+  </details>
 </div>
 
 <footer>
-  Reference data comes from your uploaded Quest Labs List; test names shown are Quest's names from the Quest Test Directory (checked December 2026). This tool does not connect live to Quest's site — items marked "not found" need a manual check against the Test Directory or your lab's current order guide. Always confirm codes and fasting requirements before finalizing an order.
+  Reference data comes from tests.json in your lab-codes repo (originally your uploaded Quest Labs List); test names shown are Quest's names from the Quest Test Directory (checked December 2026). This tool does not connect live to Quest's site — items marked "not found" need a manual check against the Test Directory or your lab's current order guide. Always confirm codes and fasting requirements before finalizing an order.
 </footer>
 
 <script>
-const DATA = [{"type": "Blood", "test": "LFT", "code": 10256, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Liver disease / hepatic panel", "morningDraw": "No", "questName": "Hepatic Function Panel"}, {"type": "Blood", "test": "CBC (includes Differential and Platelets)", "code": 6399, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "General screening / anemia / infection", "morningDraw": "No", "questName": "CBC (includes Differential and Platelets)"}, {"type": "Blood", "test": "BMP", "code": 10165, "fasting": "Recommended", "fastingHours": 8.0, "special": "Prefer morning draw if possible", "indication": "Metabolic / electrolyte disorders", "morningDraw": "No", "questName": "Basic Metabolic Panel"}, {"type": "Blood", "test": "INR", "code": 8847, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Coagulation / liver disease / anticoagulation", "morningDraw": "No", "questName": "Prothrombin Time with INR"}, {"type": "Blood", "test": "AFP for liver care", "code": 237, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Liver tumor marker / HCC screening", "morningDraw": "No", "questName": "Alpha-Fetoprotein, Tumor Marker"}, {"type": "Blood", "test": "CRP (C-reactive protein)", "code": 4420, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Inflammation / IBD workup", "morningDraw": "No", "questName": "C-Reactive Protein (CRP)"}, {"type": "Blood", "test": "Lipase", "code": 606, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Pancreatitis evaluation", "morningDraw": "No", "questName": "Lipase"}, {"type": "Blood", "test": "TSH", "code": 899, "fasting": "No", "fastingHours": null, "special": "Biotin supplements may interfere", "indication": "Thyroid screening", "morningDraw": "No", "questName": "TSH"}, {"type": "Blood", "test": "CMP", "code": 10231, "fasting": "Yes", "fastingHours": 8.0, "special": "Water allowed during fasting", "indication": "Liver / metabolic panel", "morningDraw": "Yes", "questName": "Comprehensive Metabolic Panel"}, {"type": "Blood", "test": "Vitamin D", "code": 17306, "fasting": "Yes", "fastingHours": 10.0, "special": "Morning draw preferred", "indication": "Vitamin deficiency / malabsorption", "morningDraw": "Yes", "questName": "Vitamin D, 25-Hydroxy, Total, Immunoassay"}, {"type": "Blood", "test": "TSH with Reflex to Free T4", "code": 36127, "fasting": "No", "fastingHours": null, "special": "Biotin supplements may interfere", "indication": "Thyroid screening", "morningDraw": "No", "questName": "TSH with Reflex to Free T4"}, {"type": "Blood", "test": "Humira Antibodies", "code": null, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Biologic therapy monitoring (IBD)", "morningDraw": "No", "questName": null}, {"type": "Blood", "test": "Ferritin", "code": 457, "fasting": "Recommended", "fastingHours": 8.0, "special": "Morning draw improves accuracy", "indication": "Iron deficiency / anemia", "morningDraw": "Yes", "questName": "Ferritin"}, {"type": "Blood", "test": "Direct Bilirubin", "code": 285, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Liver disease / cholestasis", "morningDraw": "No", "questName": "Bilirubin, Direct"}, {"type": "Blood", "test": "Vitamin B12", "code": 927, "fasting": "No", "fastingHours": null, "special": "Avoid supplements morning of test if possible", "indication": "Vitamin deficiency / malabsorption", "morningDraw": "No", "questName": "Vitamin B12 (Cobalamin)"}, {"type": "Blood", "test": "Hepatitis Panel, Acute with Reflex to Confirmation", "code": 10306, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Viral hepatitis screening", "morningDraw": "No", "questName": "Acute Viral Hepatitis Diagnostic with Reflexes (HAV, HBV, HCV)"}, {"type": "Blood", "test": "HAV IgG", "code": 508, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Hepatitis A immunity / exposure", "morningDraw": "No", "questName": "Hepatitis A Antibody, Total"}, {"type": "Blood", "test": "HBVsAg", "code": 498, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Hepatitis B infection screening", "morningDraw": "No", "questName": "Hepatitis B Surface Antigen with Reflex Confirmation"}, {"type": "Blood", "test": "HBVcAb IgG", "code": 501, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Hepatitis B exposure history", "morningDraw": "No", "questName": "Hepatitis B Core Antibody, Total"}, {"type": "Blood", "test": "HBVsAb", "code": 8475, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Hepatitis B immunity", "morningDraw": "No", "questName": "Hepatitis B Surface Antibody Immunity, Quantitative"}, {"type": "Blood", "test": "HCV Ab with HCV PCR", "code": 8472, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Hepatitis C screening", "morningDraw": "No", "questName": "Hepatitis C Antibody with Reflex to HCV, RNA, Quantitative, Real-Time PCR"}, {"type": "Blood", "test": "HAV Ab (Hepatitis A Antibody)", "code": 508, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Hepatitis A immunity", "morningDraw": "No", "questName": "Hepatitis A Antibody, Total"}, {"type": "Blood", "test": "HCV Ab (Hepatitis C virus antibody)", "code": 94345, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Hepatitis C screening", "morningDraw": "No", "questName": "Hepatitis C Antibody with Reflex to HCV RNA, PCR with Reflex to Genotype"}, {"type": "Blood", "test": "Strongyloides Ab IgG", "code": null, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Parasitic infection screening", "morningDraw": "No", "questName": null}, {"type": "Blood", "test": "Quantiferon", "code": null, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Latent TB screening", "morningDraw": "No", "questName": null}, {"type": "Blood", "test": "Hepatitis C Ab with Reflex to PCR", "code": 8472, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Hepatitis C screening", "morningDraw": "No", "questName": "Hepatitis C Antibody with Reflex to HCV, RNA, Quantitative, Real-Time PCR"}, {"type": "Blood", "test": "Ceruloplasmin", "code": 326, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Wilson disease evaluation", "morningDraw": "No", "questName": "Ceruloplasmin"}, {"type": "Blood", "test": "ANA Screen", "code": 249, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Autoimmune disease screening", "morningDraw": "No", "questName": "ANA Screen, IFA, with Reflex to Titer and Pattern"}, {"type": "Blood", "test": "ASMA", "code": 15043, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Autoimmune hepatitis evaluation", "morningDraw": "No", "questName": "Actin (Smooth Muscle) Antibody (IgG)"}, {"type": "Blood", "test": "AMA", "code": 259, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Primary biliary cholangitis evaluation", "morningDraw": "No", "questName": "Mitochondrial Antibody with Reflex to Titer"}, {"type": "Blood", "test": "TIBC", "code": 5616, "fasting": "Yes", "fastingHours": 8.0, "special": "Morning fasting preferred due to diurnal iron variation", "indication": "Iron deficiency evaluation", "morningDraw": "Yes", "questName": "Iron, TIBC and Ferritin Panel"}, {"type": "Blood", "test": "ANA Multiplex Panel 1 with Reflexes", "code": 37521, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Autoimmune disease screening", "morningDraw": "No", "questName": "ANA Multiplex, Panel 1 with Reflexes"}, {"type": "Blood", "test": "Zinc", "code": 945, "fasting": "Yes", "fastingHours": 10.0, "special": "Hold zinc supplements 24 hrs before test", "indication": "Trace mineral deficiency", "morningDraw": "Yes", "questName": "Zinc"}, {"type": "Blood", "test": "HIV", "code": 91431, "fasting": "No", "fastingHours": null, "special": "No fasting required. Submit the tube for HIV testing only (labeled with patient identifier)", "indication": "HIV screening", "morningDraw": "No", "questName": "HIV-1/2 Antigen and Antibodies, Fourth Generation, with Reflexes"}, {"type": "Blood", "test": "Gamma Glutamyl Transferase (GGT)", "code": 482, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Liver / biliary disease", "morningDraw": "No", "questName": "Gamma Glutamyl Transferase (GGT)"}, {"type": "Blood", "test": "Iron, TIBC and Ferritin Panel", "code": 5616, "fasting": "Yes", "fastingHours": 8.0, "special": "Morning fasting preferred", "indication": "Iron deficiency evaluation", "morningDraw": "Yes", "questName": "Iron, TIBC and Ferritin Panel"}, {"type": "Blood", "test": "IgG", "code": 543, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Immunodeficiency / autoimmune workup", "morningDraw": "No", "questName": "IgG"}, {"type": "Blood", "test": "IgM", "code": 545, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Immunodeficiency / autoimmune workup", "morningDraw": "No", "questName": "IgM"}, {"type": "Blood", "test": "Lipid Panel, Standard", "code": 7600, "fasting": "Yes", "fastingHours": 10.0, "special": "Water only during fasting", "indication": "Cardiometabolic risk", "morningDraw": "Yes", "questName": "Lipid Panel, Standard"}, {"type": "Blood", "test": "Hemoglobin A1c", "code": 496, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Diabetes screening", "morningDraw": "No", "questName": "Hemoglobin A1c"}, {"type": "Blood", "test": "Celiac Disease Diagnostic Panel", "code": 15681, "fasting": "No", "fastingHours": null, "special": "Patient must be consuming gluten", "indication": "Celiac disease evaluation", "morningDraw": "No", "questName": "Celiac Disease Diagnostic Panel"}, {"type": "Blood", "test": "TTG IgA, IgA", "code": 8821, "fasting": "No", "fastingHours": null, "special": "Patient must be consuming gluten", "indication": "Celiac disease evaluation", "morningDraw": "No", "questName": "Tissue Transglutaminase (tTG) Antibody (IgA)"}, {"type": "Blood", "test": "IgA", "code": 539, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Immunoglobulin deficiency", "morningDraw": "No", "questName": "IgA"}, {"type": "Blood", "test": "Alpha-1-AT Levels", "code": 235, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Alpha‑1 antitrypsin deficiency", "morningDraw": "No", "questName": "Alpha-1-Antitrypsin, Quantitative"}, {"type": "Blood", "test": "HLA DQ2 and 8", "code": 17135, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Genetic celiac risk testing", "morningDraw": "No", "questName": "HLA Typing for Celiac Disease"}, {"type": "Blood", "test": "Culture, Blood", "code": 389, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Bloodstream infection", "morningDraw": "No", "questName": "Culture, Blood"}, {"type": "Blood", "test": "Vitamin A", "code": 921, "fasting": "Yes", "fastingHours": 10.0, "special": "Fat‑soluble vitamin; fasting improves accuracy", "indication": "Vitamin deficiency / malabsorption", "morningDraw": "Yes", "questName": "Vitamin A (Retinol)"}, {"type": "Blood", "test": "Vitamin C", "code": 929, "fasting": "Yes", "fastingHours": 10.0, "special": "Avoid vitamin C supplements before draw", "indication": "Vitamin deficiency", "morningDraw": "Yes", "questName": "Vitamin C"}, {"type": "Blood", "test": "Vitamin E", "code": 931, "fasting": "Yes", "fastingHours": 10.0, "special": "Fat‑soluble vitamin; fasting improves accuracy", "indication": "Vitamin deficiency / malabsorption", "morningDraw": "Yes", "questName": "Vitamin E (Tocopherol)"}, {"type": "Blood", "test": "Chromium", "code": 6085, "fasting": "Yes", "fastingHours": 10.0, "special": "Hold supplements prior to draw", "indication": "Trace mineral deficiency", "morningDraw": "Yes", "questName": "Chromium, Blood"}, {"type": "Blood", "test": "Copper", "code": 363, "fasting": "Yes", "fastingHours": 10.0, "special": "Morning fasting preferred", "indication": "Trace mineral deficiency / Wilson workup", "morningDraw": "Yes", "questName": "Copper"}, {"type": "Blood", "test": "Alpha-1-antitrypsin level, phenotype", "code": 853, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Alpha‑1 antitrypsin deficiency", "morningDraw": "No", "questName": "Alpha-1-Antitrypsin (AAT) Phenotype"}, {"type": "Stool", "test": "H.Pylori:", "code": 34838, "fasting": "No", "fastingHours": null, "special": "", "indication": "", "morningDraw": "", "questName": "Helicobacter pylori Antigen, EIA, Stool"}, {"type": "Stool", "test": "Giardia and Cryptosporidium Antigen Panel:", "code": 39441, "fasting": "No", "fastingHours": null, "special": "", "indication": "", "morningDraw": "", "questName": "Giardia and Cryptosporidium Antigen Panel"}, {"type": "Stool", "test": "(O & P) Ova and Parasites, Concentrate and Permanent Smear:", "code": 681, "fasting": "No", "fastingHours": null, "special": "", "indication": "", "morningDraw": "", "questName": "Ova and Parasites, Concentrate and Permanent Smear"}, {"type": "Stool", "test": "Calprotectin", "code": 16796, "fasting": "No", "fastingHours": null, "special": "", "indication": "", "morningDraw": "", "questName": "Calprotectin, Stool"}, {"type": "Stool", "test": "Clostridium difficile Toxin/GDH with Reflex to PCR", "code": 91664, "fasting": "No", "fastingHours": null, "special": "", "indication": "", "morningDraw": "", "questName": "Clostridium difficile Toxin/GDH with Reflex to PCR"}, {"type": "Stool", "test": "Stool culture ( Salmonella and Shigella)", "code": 10019, "fasting": "No", "fastingHours": null, "special": "", "indication": "", "morningDraw": "", "questName": "Salmonella and Shigella, Culture"}, {"type": "Stool", "test": "Pancreatic Elastase-1", "code": 14693, "fasting": "No", "fastingHours": null, "special": "", "indication": "", "morningDraw": "", "questName": "Pancreatic Elastase-1"}, {"type": "Stool", "test": "Salmonella/Shigella Cult, Campy EIA and Shiga Toxin reflex E.coli O157 Cult", "code": 32114, "fasting": "No", "fastingHours": null, "special": "", "indication": "", "morningDraw": "", "questName": "Salmonella/Shigella Cult, Campy EIA and Shiga Toxin reflex E.coli O157 Cult"}, {"type": "Blood", "test": "Bile Acids, Fractionated and Total", "code": 4668, "fasting": "Yes", "fastingHours": null, "special": "Overnight fasting is preferred", "indication": "Liver, malabsorption & metabolic disorders", "morningDraw": "", "questName": "Bile Acids, Fractionated and Total"}, {"type": "Stool", "test": "C.Diff Toxin/GDH with reflex to PCR", "code": 91664, "fasting": "No", "fastingHours": null, "special": "", "indication": "", "morningDraw": "", "questName": "Clostridium difficile Toxin/GDH with Reflex to PCR"}, {"type": "Blood", "test": "Vitamin K", "code": 36585, "fasting": "Yes", "fastingHours": 8.0, "special": "", "indication": "Vitamin K - Vitamin K is a required co-factor for the synthesis of factors 2, 7, 9, and 10 and proteins C and S. Deficiencies of vitamin K lead to bleeding. Coumadin® (warfarin) acts as an anticoagulant because it is a vitamin K antagonist.", "morningDraw": "Yes", "questName": "Vitamin K"}, {"type": "Blood", "test": "Magnesium", "code": 622, "fasting": "No", "fastingHours": null, "special": "", "indication": "Magnesium is decreased in chronic nephritis, acute pancreatitis, and alcoholic cirrhosis. It is increased in acute or chronic renal failure and Addison's Disease.", "morningDraw": "No", "questName": "Magnesium"}, {"type": "Blood", "test": "Thyroid Panel", "code": 7020, "fasting": "No", "fastingHours": null, "special": "", "indication": "Thyroid Panel - For diagnosis of hypothyroidism and hyperthyroidism.", "morningDraw": "", "questName": "Thyroid Panel"}, {"type": "Blood", "test": "B3 (niacin)", "code": 91029, "fasting": "n/a", "fastingHours": null, "special": "", "indication": "", "morningDraw": "", "questName": "Vitamin B3"}, {"type": "Blood", "test": "B6", "code": 10193, "fasting": "n/a", "fastingHours": null, "special": "", "indication": "", "morningDraw": "", "questName": "Micronutrient, Vitamin B6, Plasma"}, {"type": "Blood", "test": "serum tryptase level", "code": 34484, "fasting": "n/a", "fastingHours": null, "special": "", "indication": "", "morningDraw": "", "questName": "Tryptase"}, {"type": "Blood", "test": "Folic Acid", "code": 466, "fasting": "n/a", "fastingHours": null, "special": "", "indication": "", "morningDraw": "", "questName": "Folate, Serum"}, {"type": "Blood", "test": "Vitamin B1", "code": 5042, "fasting": "n/a", "fastingHours": null, "special": "", "indication": "", "morningDraw": "", "questName": "Vitamin B1 (Thiamine), Blood, LC/MS/MS"}, {"type": "Blood", "test": "Selenium", "code": 5507, "fasting": "n/a", "fastingHours": null, "special": "", "indication": "", "morningDraw": "", "questName": "Selenium"}, {"type": "Blood", "test": "Aluminum", "code": 2958, "fasting": "n/a", "fastingHours": null, "special": "", "indication": "", "morningDraw": "", "questName": "Aluminum"}, {"type": "Blood", "test": "Thyroid Cascading Reflex", "code": 15102, "fasting": "No", "fastingHours": null, "special": "No fasting required. Delay draw 3 days after fluorescein dye angiography (2 weeks if on hemodialysis). Biotin supplements may interfere", "indication": "Thyroid screening / hypo- and hyperthyroidism (TSH, reflexing to Free T4, then TPO Ab or Free T3 as needed)", "morningDraw": "No", "questName": "Thyroid Cascading Reflex"}, {"type": "Urine", "test": "N-Methylhistamine, 24 Hour, Urine", "code": 39559, "fasting": "", "fastingHours": null, "special": "", "indication": "Mast Cell", "morningDraw": "", "questName": "N-Methylhistamine, 24 Hour, Urine"}, {"type": "Urine", "test": "2,3-Dinor-11 Beta-Prostaglandin F2 Alpha, 24 Hour, Urine", "code": 10109, "fasting": "", "fastingHours": null, "special": "", "indication": "Mast Cell", "morningDraw": "", "questName": "2,3-Dinor-11 Beta-Prostaglandin F2 Alpha, 24 Hour, Urine"}]
-;
+let DATA = []; // loaded from tests.json
 const ALIASES = {
   "cbc": "cbc (includes differential and platelets)",
   "cbc w diff": "cbc (includes differential and platelets)",
@@ -240,19 +303,26 @@ function norm(s){
 
 function displayName(e){ return e.questName || e.test; }
 
-// Build lookup index once: both your short names and Quest's full names
-const byExact = new Map(); // normalized name -> [entries]
+// Lookup index: your short names, Quest's full names, and each test's own aliases
+let byExact = new Map(); // normalized name -> [entries]
+let ALIAS_MAP = new Map();
 function addKey(key, e){
   key = norm(key);
+  if(!key) return;
   if(!byExact.has(key)) byExact.set(key, []);
   const list = byExact.get(key);
   if(!list.includes(e)) list.push(e);
 }
-DATA.forEach(e => addKey(e.test, e));          // your names first, so they win ties
-DATA.forEach(e => { if(e.questName) addKey(e.questName, e); });
-const ALIAS_MAP = new Map();
-Object.entries(ALIASES).forEach(([k, v]) => ALIAS_MAP.set(norm(k), norm(v)));
-Object.entries(ORDER_NAMES).forEach(([k, v]) => ALIAS_MAP.set(norm(k), norm(v)));
+function buildIndex(){
+  byExact = new Map();
+  DATA.forEach(e => addKey(e.test, e));          // your names first, so they win ties
+  DATA.forEach(e => { if(e.questName) addKey(e.questName, e); });
+  DATA.forEach(e => (e.aliases || []).forEach(a => addKey(a, e)));
+  ALIAS_MAP = new Map();
+  Object.entries(ALIASES).forEach(([k, v]) => ALIAS_MAP.set(norm(k), norm(v)));
+  Object.entries(ORDER_NAMES).forEach(([k, v]) => ALIAS_MAP.set(norm(k), norm(v)));
+  document.getElementById('testCount').textContent = DATA.length;
+}
 
 function exactLookup(term){
   const key = norm(term);
@@ -386,7 +456,7 @@ function render(terms){
       const fl = fastLabel(m.fasting, m.fastingHours);
       item.innerHTML = `
         <div class="r-top">
-          <div class="r-name">${escapeHtml(displayName(m))}</div>
+          <div class="r-name">${escapeHtml(displayName(m))}${pending.includes(m) ? '<span class="r-pending">not saved yet</span>' : ''}</div>
           <div class="r-code${m.code ? ' copyable' : ''}"${m.code ? ` data-code="${m.code}" title="Click to copy code"` : ''}>${m.code ?? 'code not on file'}</div>
         </div>
         ${shortNameLine(m)}
@@ -460,6 +530,113 @@ document.getElementById('copyBtn').addEventListener('click', () => {
     setTimeout(() => btn.textContent = orig, 1200);
   });
 });
+
+// ---------- Load the master list from tests.json ----------
+const lookupBtn = document.getElementById('lookupBtn');
+lookupBtn.disabled = true;
+fetch('tests.json', {cache: 'no-store'})
+  .then(r => { if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+  .then(list => {
+    DATA = list;
+    buildIndex();
+    lookupBtn.disabled = false;
+  })
+  .catch(err => {
+    const el = document.getElementById('loadError');
+    el.textContent = "Couldn't load tests.json (" + err.message + "). Make sure tests.json sits next to index.html in the repo, then reload.";
+    el.style.display = 'block';
+  });
+
+// ---------- Add a test ----------
+const pending = [];
+let dupConfirmed = false;
+const f = id => document.getElementById('f-' + id);
+const addMsg = document.getElementById('addMsg');
+
+function showAddMsg(text){ addMsg.textContent = text; addMsg.style.display = text ? 'block' : 'none'; }
+
+document.querySelectorAll('#addCard input, #addCard select').forEach(el =>
+  el.addEventListener('input', () => {
+    dupConfirmed = false;
+    document.getElementById('addBtn').textContent = 'Add test';
+    showAddMsg('');
+  }));
+
+f('code').addEventListener('input', () => {
+  const c = f('code').value.trim();
+  document.getElementById('questCheck').href = /^\d+$/.test(c)
+    ? 'https://testdirectory.questdiagnostics.com/test/test-detail/' + c + '/x?cc=MASTER'
+    : 'https://testdirectory.questdiagnostics.com/test/home';
+});
+
+document.getElementById('addBtn').addEventListener('click', () => {
+  const questName = f('questName').value.trim();
+  const codeRaw = f('code').value.trim();
+  if(!questName || !codeRaw){ showAddMsg('Quest test name and order code are required.'); return; }
+  if(!/^\d+$/.test(codeRaw)){ showAddMsg('The order code should be numbers only (e.g. 467).'); return; }
+  const code = Number(codeRaw);
+  const hoursRaw = f('hours').value.trim();
+  if(hoursRaw && !/^\d+(\.\d+)?$/.test(hoursRaw)){ showAddMsg('Fasting hours should be a number (e.g. 8), or left blank.'); return; }
+
+  const shortName = f('test').value.trim() || questName;
+  const sameCode = DATA.filter(e => e.code === code);
+  const sameName = DATA.filter(e => [e.test, e.questName].some(n => n && norm(n) === norm(shortName) || n && norm(n) === norm(questName)));
+  if((sameCode.length || sameName.length) && !dupConfirmed){
+    const hits = [...new Set([...sameCode, ...sameName])].map(e => `${displayName(e)} (${e.code ?? 'no code'})`).join('; ');
+    showAddMsg(`Already in the list: ${hits}. Click "Add anyway" if this really is a separate entry.`);
+    document.getElementById('addBtn').textContent = 'Add anyway';
+    dupConfirmed = true;
+    return;
+  }
+
+  const fasting = f('fasting').value;
+  const entry = {
+    type: f('type').value,
+    test: shortName,
+    code: code,
+    fasting: fasting,
+    fastingHours: hoursRaw ? Number(hoursRaw) : null,
+    special: f('special').value.trim() || (fasting === 'No' ? 'No fasting required' : ''),
+    indication: f('indication').value.trim(),
+    morningDraw: f('morning').value,
+    questName: questName
+  };
+  const aliases = f('aliases').value.split(',').map(s => s.trim()).filter(Boolean);
+  if(aliases.length) entry.aliases = aliases;
+  entry.addedOn = new Date().toISOString().slice(0, 10);
+
+  DATA.push(entry);
+  pending.push(entry);
+  buildIndex();
+  renderPending();
+
+  document.querySelectorAll('#addCard input').forEach(el => el.value = '');
+  ['type','fasting','morning'].forEach(id => f(id).selectedIndex = 0);
+  dupConfirmed = false;
+  document.getElementById('addBtn').textContent = 'Add test';
+  showAddMsg('');
+});
+
+function renderPending(){
+  document.getElementById('pendingWrap').style.display = pending.length ? 'block' : 'none';
+  document.getElementById('pendingList').innerHTML = pending.map(e =>
+    `<li>${escapeHtml(e.questName)} — <strong>${e.code}</strong>${e.test !== e.questName ? ` (short name: ${escapeHtml(e.test)})` : ''}, ${escapeHtml(fastLabel(e.fasting, e.fastingHours) || 'fasting not set')}</li>`
+  ).join('');
+}
+
+function testsJsonText(){
+  return '[\n' + DATA.map(e => '  ' + JSON.stringify(e)).join(',\n') + '\n]\n';
+}
+
+document.getElementById('copyListBtn').addEventListener('click', () => {
+  navigator.clipboard.writeText(testsJsonText()).then(() => {
+    const btn = document.getElementById('copyListBtn');
+    btn.textContent = 'Copied! Now open GitHub →';
+    setTimeout(() => btn.textContent = 'Copy updated list', 2500);
+  });
+});
+
+window.addEventListener('beforeunload', e => { if(pending.length){ e.preventDefault(); e.returnValue = ''; } });
 </script>
 </body>
 </html>
