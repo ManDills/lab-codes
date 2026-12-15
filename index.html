@@ -47,6 +47,7 @@
   .r-code.copyable::after{content:"click to copy"; position:absolute; right:0; top:-16px; font-size:0.62rem; font-weight:500; color:var(--sub); white-space:nowrap; opacity:0; transition:opacity .12s ease; text-transform:none; letter-spacing:normal;}
   .r-code.copyable:hover::after{opacity:1;}
   .r-code.copyable.copied{background:#d7ebe2; color:var(--accent);}
+  .r-short{color:var(--sub); font-size:0.8rem; margin-top:2px;}
   .r-detail{color:var(--sub); font-size:0.88rem; margin-top:4px;}
   .r-fast{display:inline-block; font-size:0.76rem; font-weight:700; letter-spacing:.02em; padding:2px 8px; border-radius:20px; margin-top:6px;}
   .fast-yes{background:#fdeceb; color:#b3261e;}
@@ -66,7 +67,7 @@
 <body>
 <div class="wrap">
   <h1>Quest Lab Order Code Lookup</h1>
-  <p class="subtitle">Type the labs you want to order — separate with commas, semicolons, or new lines — and get back the Quest order code and details for each.</p>
+  <p class="subtitle">Type the labs you want to order — short names or Quest's full names, separated by commas, semicolons, or new lines — and get back Quest's test name, order code and details for each.</p>
 
   <div class="card">
     <textarea id="input" placeholder="e.g. CBC, LFT, CMP"></textarea>
@@ -83,11 +84,11 @@
 </div>
 
 <footer>
-  Reference data comes from your uploaded Quest Labs List. This tool does not connect live to Quest's site — items marked "not found" need a manual check against the Test Directory or your lab's current order guide. Always confirm codes and fasting requirements before finalizing an order.
+  Reference data comes from your uploaded Quest Labs List; test names shown are Quest's names from the Quest Test Directory (checked December 2026). This tool does not connect live to Quest's site — items marked "not found" need a manual check against the Test Directory or your lab's current order guide. Always confirm codes and fasting requirements before finalizing an order.
 </footer>
 
 <script>
-const DATA = [{"type": "Blood", "test": "LFT", "code": 10256, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Liver disease / hepatic panel", "morningDraw": "No"}, {"type": "Blood", "test": "CBC (includes Differential and Platelets)", "code": 6399, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "General screening / anemia / infection", "morningDraw": "No"}, {"type": "Blood", "test": "BMP", "code": 10165, "fasting": "Recommended", "fastingHours": 8.0, "special": "Prefer morning draw if possible", "indication": "Metabolic / electrolyte disorders", "morningDraw": "No"}, {"type": "Blood", "test": "INR", "code": 8847, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Coagulation / liver disease / anticoagulation", "morningDraw": "No"}, {"type": "Blood", "test": "AFP for liver care", "code": 237, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Liver tumor marker / HCC screening", "morningDraw": "No"}, {"type": "Blood", "test": "CRP (C-reactive protein)", "code": 4420, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Inflammation / IBD workup", "morningDraw": "No"}, {"type": "Blood", "test": "Lipase", "code": 606, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Pancreatitis evaluation", "morningDraw": "No"}, {"type": "Blood", "test": "TSH", "code": 899, "fasting": "No", "fastingHours": null, "special": "Biotin supplements may interfere", "indication": "Thyroid screening", "morningDraw": "No"}, {"type": "Blood", "test": "CMP", "code": 10231, "fasting": "Yes", "fastingHours": 8.0, "special": "Water allowed during fasting", "indication": "Liver / metabolic panel", "morningDraw": "Yes"}, {"type": "Blood", "test": "Vitamin D", "code": 17306, "fasting": "Yes", "fastingHours": 10.0, "special": "Morning draw preferred", "indication": "Vitamin deficiency / malabsorption", "morningDraw": "Yes"}, {"type": "Blood", "test": "TSH with Reflex to Free T4", "code": 36127, "fasting": "No", "fastingHours": null, "special": "Biotin supplements may interfere", "indication": "Thyroid screening", "morningDraw": "No"}, {"type": "Blood", "test": "Humira Antibodies", "code": null, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Biologic therapy monitoring (IBD)", "morningDraw": "No"}, {"type": "Blood", "test": "Ferritin", "code": 457, "fasting": "Recommended", "fastingHours": 8.0, "special": "Morning draw improves accuracy", "indication": "Iron deficiency / anemia", "morningDraw": "Yes", "ambiguous": true}, {"type": "Blood", "test": "Ferritin", "code": 467, "fasting": "Recommended", "fastingHours": 8.0, "special": "Morning draw preferred", "indication": "Vitamin deficiency / anemia", "morningDraw": "Yes", "ambiguous": true}, {"type": "Blood", "test": "Direct Bilirubin", "code": 285, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Liver disease / cholestasis", "morningDraw": "No"}, {"type": "Blood", "test": "Vitamin B12", "code": 927, "fasting": "No", "fastingHours": null, "special": "Avoid supplements morning of test if possible", "indication": "Vitamin deficiency / malabsorption", "morningDraw": "No"}, {"type": "Blood", "test": "Hepatitis Panel, Acute with Reflex to Confirmation", "code": 10306, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Viral hepatitis screening", "morningDraw": "No"}, {"type": "Blood", "test": "HAV IgG", "code": 508, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Hepatitis A immunity / exposure", "morningDraw": "No"}, {"type": "Blood", "test": "HBVsAg", "code": 498, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Hepatitis B infection screening", "morningDraw": "No"}, {"type": "Blood", "test": "HBVcAb IgG", "code": 501, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Hepatitis B exposure history", "morningDraw": "No"}, {"type": "Blood", "test": "HBVsAb", "code": 8475, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Hepatitis B immunity", "morningDraw": "No"}, {"type": "Blood", "test": "HCV Ab with HCV PCR", "code": 8472, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Hepatitis C screening", "morningDraw": "No"}, {"type": "Blood", "test": "HAV Ab (Hepatitis A Antibody)", "code": 508, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Hepatitis A immunity", "morningDraw": "No"}, {"type": "Blood", "test": "HCV Ab (Hepatitis C virus antibody)", "code": 94345, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Hepatitis C screening", "morningDraw": "No"}, {"type": "Blood", "test": "Strongyloides Ab IgG", "code": null, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Parasitic infection screening", "morningDraw": "No"}, {"type": "Blood", "test": "Quantiferon", "code": null, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Latent TB screening", "morningDraw": "No"}, {"type": "Blood", "test": "Hepatitis C Ab with Reflex to PCR", "code": 8472, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Hepatitis C screening", "morningDraw": "No"}, {"type": "Blood", "test": "Ceruloplasmin", "code": 326, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Wilson disease evaluation", "morningDraw": "No"}, {"type": "Blood", "test": "Immunoglobulins ANA", "code": 249, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Autoimmune disease screening", "morningDraw": "No"}, {"type": "Blood", "test": "ASMA", "code": 15043, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Autoimmune hepatitis evaluation", "morningDraw": "No"}, {"type": "Blood", "test": "AMA", "code": 259, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Primary biliary cholangitis evaluation", "morningDraw": "No"}, {"type": "Blood", "test": "TIBC", "code": 5616, "fasting": "Yes", "fastingHours": 8.0, "special": "Morning fasting preferred due to diurnal iron variation", "indication": "Iron deficiency evaluation", "morningDraw": "Yes"}, {"type": "Blood", "test": "ANA Multiplex Panel 1 with Reflexes", "code": 37521, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Autoimmune disease screening", "morningDraw": "No"}, {"type": "Blood", "test": "Zinc", "code": 945, "fasting": "Yes", "fastingHours": 10.0, "special": "Hold zinc supplements 24 hrs before test", "indication": "Trace mineral deficiency", "morningDraw": "Yes"}, {"type": "Blood", "test": "HIV", "code": 16185, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "HIV screening", "morningDraw": "No"}, {"type": "Blood", "test": "Gamma Glutamyl Transferase (GGT)", "code": 482, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Liver / biliary disease", "morningDraw": "No"}, {"type": "Blood", "test": "Iron, TIBC and Ferritin Panel", "code": 5616, "fasting": "Yes", "fastingHours": 8.0, "special": "Morning fasting preferred", "indication": "Iron deficiency evaluation", "morningDraw": "Yes"}, {"type": "Blood", "test": "IgG", "code": 543, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Immunodeficiency / autoimmune workup", "morningDraw": "No"}, {"type": "Blood", "test": "IgM", "code": 545, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Immunodeficiency / autoimmune workup", "morningDraw": "No"}, {"type": "Blood", "test": "Lipid Panel, Standard", "code": 7600, "fasting": "Yes", "fastingHours": 10.0, "special": "Water only during fasting", "indication": "Cardiometabolic risk", "morningDraw": "Yes"}, {"type": "Blood", "test": "Hemoglobin A1c", "code": 496, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Diabetes screening", "morningDraw": "No"}, {"type": "Blood", "test": "Celiac Disease Diagnostic Panel", "code": 15681, "fasting": "No", "fastingHours": null, "special": "Patient must be consuming gluten", "indication": "Celiac disease evaluation", "morningDraw": "No"}, {"type": "Blood", "test": "TTG IgA, IgA", "code": 8821, "fasting": "No", "fastingHours": null, "special": "Patient must be consuming gluten", "indication": "Celiac disease evaluation", "morningDraw": "No"}, {"type": "Blood", "test": "IgA", "code": 539, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Immunoglobulin deficiency", "morningDraw": "No"}, {"type": "Blood", "test": "Alpha-1-AT Levels", "code": 235, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Alpha\u20111 antitrypsin deficiency", "morningDraw": "No"}, {"type": "Blood", "test": "HLA DQ2 and 8", "code": 17135, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Genetic celiac risk testing", "morningDraw": "No"}, {"type": "Blood", "test": "Culture, Blood", "code": 389, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Bloodstream infection", "morningDraw": "No"}, {"type": "Blood", "test": "Vitamin A", "code": 921, "fasting": "Yes", "fastingHours": 10.0, "special": "Fat\u2011soluble vitamin; fasting improves accuracy", "indication": "Vitamin deficiency / malabsorption", "morningDraw": "Yes"}, {"type": "Blood", "test": "Vitamin C", "code": 929, "fasting": "Yes", "fastingHours": 10.0, "special": "Avoid vitamin C supplements before draw", "indication": "Vitamin deficiency", "morningDraw": "Yes"}, {"type": "Blood", "test": "Vitamin E", "code": 931, "fasting": "Yes", "fastingHours": 10.0, "special": "Fat\u2011soluble vitamin; fasting improves accuracy", "indication": "Vitamin deficiency / malabsorption", "morningDraw": "Yes"}, {"type": "Blood", "test": "Chromium", "code": 6085, "fasting": "Yes", "fastingHours": 10.0, "special": "Hold supplements prior to draw", "indication": "Trace mineral deficiency", "morningDraw": "Yes"}, {"type": "Blood", "test": "Copper", "code": 363, "fasting": "Yes", "fastingHours": 10.0, "special": "Morning fasting preferred", "indication": "Trace mineral deficiency / Wilson workup", "morningDraw": "Yes"}, {"type": "Blood", "test": "Alpha-1-antitrypsin level, phenotype", "code": 853, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Alpha\u20111 antitrypsin deficiency", "morningDraw": "No"}, {"type": "Stool", "test": "H.Pylori:", "code": 34838, "fasting": "No", "fastingHours": null, "special": "", "indication": "", "morningDraw": ""}, {"type": "Stool", "test": "Giardia and Cryptosporidium Antigen Panel:", "code": 39441, "fasting": "No", "fastingHours": null, "special": "", "indication": "", "morningDraw": ""}, {"type": "Stool", "test": "(O & P) Ova and Parasites, Concentrate and Permanent Smear:", "code": 681, "fasting": "No", "fastingHours": null, "special": "", "indication": "", "morningDraw": ""}, {"type": "Stool", "test": "Calprotectin", "code": 16796, "fasting": "No", "fastingHours": null, "special": "", "indication": "", "morningDraw": ""}, {"type": "Stool", "test": "Clostridium difficile Toxin/GDH with Reflex to PCR", "code": 91664, "fasting": "No", "fastingHours": null, "special": "", "indication": "", "morningDraw": ""}, {"type": "Stool", "test": "Stool culture ( Salmonella and Shigella)", "code": 10019, "fasting": "No", "fastingHours": null, "special": "", "indication": "", "morningDraw": ""}, {"type": "Stool", "test": "Pancreatic Elastase-1", "code": 14693, "fasting": "No", "fastingHours": null, "special": "", "indication": "", "morningDraw": ""}, {"type": "Stool", "test": "Salmonella/Shigella Cult, Campy EIA and Shiga Toxin reflex E.coli O157 Cult", "code": 32114, "fasting": "No", "fastingHours": null, "special": "", "indication": "", "morningDraw": ""}, {"type": "Blood", "test": "Bile Acids, Fractionated and Total", "code": 4668, "fasting": "Yes", "fastingHours": null, "special": "Overnight fasting is preferred", "indication": "Liver, malabsorption & metabolic disorders", "morningDraw": ""}, {"type": "Stool", "test": "C.Diff Toxin/GDH with reflex to PCR", "code": 91664, "fasting": "No", "fastingHours": null, "special": "", "indication": "", "morningDraw": ""}, {"type": "Blood", "test": "Vitamin K", "code": 36585, "fasting": "Yes", "fastingHours": 8.0, "special": "", "indication": "Vitamin K - Vitamin K is a required co-factor for the synthesis of factors 2, 7, 9, and 10 and proteins C and S. Deficiencies of vitamin K lead to bleeding. Coumadin\u00ae (warfarin) acts as an anticoagulant because it is a vitamin K antagonist.", "morningDraw": "Yes"}, {"type": "Blood", "test": "Magnesium", "code": 622, "fasting": "No", "fastingHours": null, "special": "", "indication": "Magnesium is decreased in chronic nephritis, acute pancreatitis, and alcoholic cirrhosis. It is increased in acute or chronic renal failure and Addison's Disease.", "morningDraw": "No"}, {"type": "Blood", "test": "Thyroid Panel", "code": 7020, "fasting": "No", "fastingHours": null, "special": "", "indication": "Thyroid Panel - For diagnosis of hypothyroidism and hyperthyroidism.", "morningDraw": ""}, {"type": "Blood", "test": "B3 (niacin)", "code": 91029, "fasting": "n/a", "fastingHours": null, "special": "", "indication": "", "morningDraw": ""}, {"type": "Blood", "test": "B6", "code": 10193, "fasting": "n/a", "fastingHours": null, "special": "", "indication": "", "morningDraw": ""}, {"type": "Blood", "test": "serum tryptase level", "code": 34484, "fasting": "n/a", "fastingHours": null, "special": "", "indication": "", "morningDraw": ""}, {"type": "Blood", "test": "Folic Acid", "code": 466, "fasting": "n/a", "fastingHours": null, "special": "", "indication": "", "morningDraw": ""}, {"type": "Blood", "test": "Vitamin B1", "code": 5042, "fasting": "n/a", "fastingHours": null, "special": "", "indication": "", "morningDraw": ""}, {"type": "Blood", "test": "Selenium", "code": 5507, "fasting": "n/a", "fastingHours": null, "special": "", "indication": "", "morningDraw": ""}, {"type": "Blood", "test": "Aluminum", "code": 2958, "fasting": "n/a", "fastingHours": null, "special": "", "indication": "", "morningDraw": ""}, {"type": "Urine", "test": "N-Methylhistamine, 24 Hour, Urine", "code": 39559, "fasting": "", "fastingHours": null, "special": "", "indication": "Mast Cell", "morningDraw": ""}, {"type": "Urine", "test": "2,3-Dinor-11 Beta-Prostaglandin F2 Alpha, 24 Hour, Urine", "code": 10109, "fasting": "", "fastingHours": null, "special": "", "indication": "Mast Cell", "morningDraw": ""}]
+const DATA = [{"type": "Blood", "test": "LFT", "code": 10256, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Liver disease / hepatic panel", "morningDraw": "No", "questName": "Hepatic Function Panel"}, {"type": "Blood", "test": "CBC (includes Differential and Platelets)", "code": 6399, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "General screening / anemia / infection", "morningDraw": "No", "questName": "CBC (includes Differential and Platelets)"}, {"type": "Blood", "test": "BMP", "code": 10165, "fasting": "Recommended", "fastingHours": 8.0, "special": "Prefer morning draw if possible", "indication": "Metabolic / electrolyte disorders", "morningDraw": "No", "questName": "Basic Metabolic Panel"}, {"type": "Blood", "test": "INR", "code": 8847, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Coagulation / liver disease / anticoagulation", "morningDraw": "No", "questName": "Prothrombin Time with INR"}, {"type": "Blood", "test": "AFP for liver care", "code": 237, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Liver tumor marker / HCC screening", "morningDraw": "No", "questName": "Alpha-Fetoprotein, Tumor Marker"}, {"type": "Blood", "test": "CRP (C-reactive protein)", "code": 4420, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Inflammation / IBD workup", "morningDraw": "No", "questName": "C-Reactive Protein (CRP)"}, {"type": "Blood", "test": "Lipase", "code": 606, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Pancreatitis evaluation", "morningDraw": "No", "questName": "Lipase"}, {"type": "Blood", "test": "TSH", "code": 899, "fasting": "No", "fastingHours": null, "special": "Biotin supplements may interfere", "indication": "Thyroid screening", "morningDraw": "No", "questName": "TSH"}, {"type": "Blood", "test": "CMP", "code": 10231, "fasting": "Yes", "fastingHours": 8.0, "special": "Water allowed during fasting", "indication": "Liver / metabolic panel", "morningDraw": "Yes", "questName": "Comprehensive Metabolic Panel"}, {"type": "Blood", "test": "Vitamin D", "code": 17306, "fasting": "Yes", "fastingHours": 10.0, "special": "Morning draw preferred", "indication": "Vitamin deficiency / malabsorption", "morningDraw": "Yes", "questName": "Vitamin D, 25-Hydroxy, Total, Immunoassay"}, {"type": "Blood", "test": "TSH with Reflex to Free T4", "code": 36127, "fasting": "No", "fastingHours": null, "special": "Biotin supplements may interfere", "indication": "Thyroid screening", "morningDraw": "No", "questName": "TSH with Reflex to Free T4"}, {"type": "Blood", "test": "Humira Antibodies", "code": null, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Biologic therapy monitoring (IBD)", "morningDraw": "No", "questName": null}, {"type": "Blood", "test": "Ferritin", "code": 457, "fasting": "Recommended", "fastingHours": 8.0, "special": "Morning draw improves accuracy", "indication": "Iron deficiency / anemia", "morningDraw": "Yes", "questName": "Ferritin"}, {"type": "Blood", "test": "Direct Bilirubin", "code": 285, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Liver disease / cholestasis", "morningDraw": "No", "questName": "Bilirubin, Direct"}, {"type": "Blood", "test": "Vitamin B12", "code": 927, "fasting": "No", "fastingHours": null, "special": "Avoid supplements morning of test if possible", "indication": "Vitamin deficiency / malabsorption", "morningDraw": "No", "questName": "Vitamin B12 (Cobalamin)"}, {"type": "Blood", "test": "Hepatitis Panel, Acute with Reflex to Confirmation", "code": 10306, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Viral hepatitis screening", "morningDraw": "No", "questName": "Acute Viral Hepatitis Diagnostic with Reflexes (HAV, HBV, HCV)"}, {"type": "Blood", "test": "HAV IgG", "code": 508, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Hepatitis A immunity / exposure", "morningDraw": "No", "questName": "Hepatitis A Antibody, Total"}, {"type": "Blood", "test": "HBVsAg", "code": 498, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Hepatitis B infection screening", "morningDraw": "No", "questName": "Hepatitis B Surface Antigen with Reflex Confirmation"}, {"type": "Blood", "test": "HBVcAb IgG", "code": 501, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Hepatitis B exposure history", "morningDraw": "No", "questName": "Hepatitis B Core Antibody, Total"}, {"type": "Blood", "test": "HBVsAb", "code": 8475, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Hepatitis B immunity", "morningDraw": "No", "questName": "Hepatitis B Surface Antibody Immunity, Quantitative"}, {"type": "Blood", "test": "HCV Ab with HCV PCR", "code": 8472, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Hepatitis C screening", "morningDraw": "No", "questName": "Hepatitis C Antibody with Reflex to HCV, RNA, Quantitative, Real-Time PCR"}, {"type": "Blood", "test": "HAV Ab (Hepatitis A Antibody)", "code": 508, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Hepatitis A immunity", "morningDraw": "No", "questName": "Hepatitis A Antibody, Total"}, {"type": "Blood", "test": "HCV Ab (Hepatitis C virus antibody)", "code": 94345, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Hepatitis C screening", "morningDraw": "No", "questName": "Hepatitis C Antibody with Reflex to HCV RNA, PCR with Reflex to Genotype"}, {"type": "Blood", "test": "Strongyloides Ab IgG", "code": null, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Parasitic infection screening", "morningDraw": "No", "questName": null}, {"type": "Blood", "test": "Quantiferon", "code": null, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Latent TB screening", "morningDraw": "No", "questName": null}, {"type": "Blood", "test": "Hepatitis C Ab with Reflex to PCR", "code": 8472, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Hepatitis C screening", "morningDraw": "No", "questName": "Hepatitis C Antibody with Reflex to HCV, RNA, Quantitative, Real-Time PCR"}, {"type": "Blood", "test": "Ceruloplasmin", "code": 326, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Wilson disease evaluation", "morningDraw": "No", "questName": "Ceruloplasmin"}, {"type": "Blood", "test": "ANA Screen", "code": 249, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Autoimmune disease screening", "morningDraw": "No", "questName": "ANA Screen, IFA, with Reflex to Titer and Pattern"}, {"type": "Blood", "test": "ASMA", "code": 15043, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Autoimmune hepatitis evaluation", "morningDraw": "No", "questName": "Actin (Smooth Muscle) Antibody (IgG)"}, {"type": "Blood", "test": "AMA", "code": 259, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Primary biliary cholangitis evaluation", "morningDraw": "No", "questName": "Mitochondrial Antibody with Reflex to Titer"}, {"type": "Blood", "test": "TIBC", "code": 5616, "fasting": "Yes", "fastingHours": 8.0, "special": "Morning fasting preferred due to diurnal iron variation", "indication": "Iron deficiency evaluation", "morningDraw": "Yes", "questName": "Iron, TIBC and Ferritin Panel"}, {"type": "Blood", "test": "ANA Multiplex Panel 1 with Reflexes", "code": 37521, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Autoimmune disease screening", "morningDraw": "No", "questName": "ANA Multiplex, Panel 1 with Reflexes"}, {"type": "Blood", "test": "Zinc", "code": 945, "fasting": "Yes", "fastingHours": 10.0, "special": "Hold zinc supplements 24 hrs before test", "indication": "Trace mineral deficiency", "morningDraw": "Yes", "questName": "Zinc"}, {"type": "Blood", "test": "HIV", "code": 91431, "fasting": "No", "fastingHours": null, "special": "No fasting required. Submit the tube for HIV testing only (labeled with patient identifier)", "indication": "HIV screening", "morningDraw": "No", "questName": "HIV-1/2 Antigen and Antibodies, Fourth Generation, with Reflexes"}, {"type": "Blood", "test": "Gamma Glutamyl Transferase (GGT)", "code": 482, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Liver / biliary disease", "morningDraw": "No", "questName": "Gamma Glutamyl Transferase (GGT)"}, {"type": "Blood", "test": "Iron, TIBC and Ferritin Panel", "code": 5616, "fasting": "Yes", "fastingHours": 8.0, "special": "Morning fasting preferred", "indication": "Iron deficiency evaluation", "morningDraw": "Yes", "questName": "Iron, TIBC and Ferritin Panel"}, {"type": "Blood", "test": "IgG", "code": 543, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Immunodeficiency / autoimmune workup", "morningDraw": "No", "questName": "IgG"}, {"type": "Blood", "test": "IgM", "code": 545, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Immunodeficiency / autoimmune workup", "morningDraw": "No", "questName": "IgM"}, {"type": "Blood", "test": "Lipid Panel, Standard", "code": 7600, "fasting": "Yes", "fastingHours": 10.0, "special": "Water only during fasting", "indication": "Cardiometabolic risk", "morningDraw": "Yes", "questName": "Lipid Panel, Standard"}, {"type": "Blood", "test": "Hemoglobin A1c", "code": 496, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Diabetes screening", "morningDraw": "No", "questName": "Hemoglobin A1c"}, {"type": "Blood", "test": "Celiac Disease Diagnostic Panel", "code": 15681, "fasting": "No", "fastingHours": null, "special": "Patient must be consuming gluten", "indication": "Celiac disease evaluation", "morningDraw": "No", "questName": "Celiac Disease Diagnostic Panel"}, {"type": "Blood", "test": "TTG IgA, IgA", "code": 8821, "fasting": "No", "fastingHours": null, "special": "Patient must be consuming gluten", "indication": "Celiac disease evaluation", "morningDraw": "No", "questName": "Tissue Transglutaminase (tTG) Antibody (IgA)"}, {"type": "Blood", "test": "IgA", "code": 539, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Immunoglobulin deficiency", "morningDraw": "No", "questName": "IgA"}, {"type": "Blood", "test": "Alpha-1-AT Levels", "code": 235, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Alpha‑1 antitrypsin deficiency", "morningDraw": "No", "questName": "Alpha-1-Antitrypsin, Quantitative"}, {"type": "Blood", "test": "HLA DQ2 and 8", "code": 17135, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Genetic celiac risk testing", "morningDraw": "No", "questName": "HLA Typing for Celiac Disease"}, {"type": "Blood", "test": "Culture, Blood", "code": 389, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Bloodstream infection", "morningDraw": "No", "questName": "Culture, Blood"}, {"type": "Blood", "test": "Vitamin A", "code": 921, "fasting": "Yes", "fastingHours": 10.0, "special": "Fat‑soluble vitamin; fasting improves accuracy", "indication": "Vitamin deficiency / malabsorption", "morningDraw": "Yes", "questName": "Vitamin A (Retinol)"}, {"type": "Blood", "test": "Vitamin C", "code": 929, "fasting": "Yes", "fastingHours": 10.0, "special": "Avoid vitamin C supplements before draw", "indication": "Vitamin deficiency", "morningDraw": "Yes", "questName": "Vitamin C"}, {"type": "Blood", "test": "Vitamin E", "code": 931, "fasting": "Yes", "fastingHours": 10.0, "special": "Fat‑soluble vitamin; fasting improves accuracy", "indication": "Vitamin deficiency / malabsorption", "morningDraw": "Yes", "questName": "Vitamin E (Tocopherol)"}, {"type": "Blood", "test": "Chromium", "code": 6085, "fasting": "Yes", "fastingHours": 10.0, "special": "Hold supplements prior to draw", "indication": "Trace mineral deficiency", "morningDraw": "Yes", "questName": "Chromium, Blood"}, {"type": "Blood", "test": "Copper", "code": 363, "fasting": "Yes", "fastingHours": 10.0, "special": "Morning fasting preferred", "indication": "Trace mineral deficiency / Wilson workup", "morningDraw": "Yes", "questName": "Copper"}, {"type": "Blood", "test": "Alpha-1-antitrypsin level, phenotype", "code": 853, "fasting": "No", "fastingHours": null, "special": "No fasting required", "indication": "Alpha‑1 antitrypsin deficiency", "morningDraw": "No", "questName": "Alpha-1-Antitrypsin (AAT) Phenotype"}, {"type": "Stool", "test": "H.Pylori:", "code": 34838, "fasting": "No", "fastingHours": null, "special": "", "indication": "", "morningDraw": "", "questName": "Helicobacter pylori Antigen, EIA, Stool"}, {"type": "Stool", "test": "Giardia and Cryptosporidium Antigen Panel:", "code": 39441, "fasting": "No", "fastingHours": null, "special": "", "indication": "", "morningDraw": "", "questName": "Giardia and Cryptosporidium Antigen Panel"}, {"type": "Stool", "test": "(O & P) Ova and Parasites, Concentrate and Permanent Smear:", "code": 681, "fasting": "No", "fastingHours": null, "special": "", "indication": "", "morningDraw": "", "questName": "Ova and Parasites, Concentrate and Permanent Smear"}, {"type": "Stool", "test": "Calprotectin", "code": 16796, "fasting": "No", "fastingHours": null, "special": "", "indication": "", "morningDraw": "", "questName": "Calprotectin, Stool"}, {"type": "Stool", "test": "Clostridium difficile Toxin/GDH with Reflex to PCR", "code": 91664, "fasting": "No", "fastingHours": null, "special": "", "indication": "", "morningDraw": "", "questName": "Clostridium difficile Toxin/GDH with Reflex to PCR"}, {"type": "Stool", "test": "Stool culture ( Salmonella and Shigella)", "code": 10019, "fasting": "No", "fastingHours": null, "special": "", "indication": "", "morningDraw": "", "questName": "Salmonella and Shigella, Culture"}, {"type": "Stool", "test": "Pancreatic Elastase-1", "code": 14693, "fasting": "No", "fastingHours": null, "special": "", "indication": "", "morningDraw": "", "questName": "Pancreatic Elastase-1"}, {"type": "Stool", "test": "Salmonella/Shigella Cult, Campy EIA and Shiga Toxin reflex E.coli O157 Cult", "code": 32114, "fasting": "No", "fastingHours": null, "special": "", "indication": "", "morningDraw": "", "questName": "Salmonella/Shigella Cult, Campy EIA and Shiga Toxin reflex E.coli O157 Cult"}, {"type": "Blood", "test": "Bile Acids, Fractionated and Total", "code": 4668, "fasting": "Yes", "fastingHours": null, "special": "Overnight fasting is preferred", "indication": "Liver, malabsorption & metabolic disorders", "morningDraw": "", "questName": "Bile Acids, Fractionated and Total"}, {"type": "Stool", "test": "C.Diff Toxin/GDH with reflex to PCR", "code": 91664, "fasting": "No", "fastingHours": null, "special": "", "indication": "", "morningDraw": "", "questName": "Clostridium difficile Toxin/GDH with Reflex to PCR"}, {"type": "Blood", "test": "Vitamin K", "code": 36585, "fasting": "Yes", "fastingHours": 8.0, "special": "", "indication": "Vitamin K - Vitamin K is a required co-factor for the synthesis of factors 2, 7, 9, and 10 and proteins C and S. Deficiencies of vitamin K lead to bleeding. Coumadin® (warfarin) acts as an anticoagulant because it is a vitamin K antagonist.", "morningDraw": "Yes", "questName": "Vitamin K"}, {"type": "Blood", "test": "Magnesium", "code": 622, "fasting": "No", "fastingHours": null, "special": "", "indication": "Magnesium is decreased in chronic nephritis, acute pancreatitis, and alcoholic cirrhosis. It is increased in acute or chronic renal failure and Addison's Disease.", "morningDraw": "No", "questName": "Magnesium"}, {"type": "Blood", "test": "Thyroid Panel", "code": 7020, "fasting": "No", "fastingHours": null, "special": "", "indication": "Thyroid Panel - For diagnosis of hypothyroidism and hyperthyroidism.", "morningDraw": "", "questName": "Thyroid Panel"}, {"type": "Blood", "test": "B3 (niacin)", "code": 91029, "fasting": "n/a", "fastingHours": null, "special": "", "indication": "", "morningDraw": "", "questName": "Vitamin B3"}, {"type": "Blood", "test": "B6", "code": 10193, "fasting": "n/a", "fastingHours": null, "special": "", "indication": "", "morningDraw": "", "questName": "Micronutrient, Vitamin B6, Plasma"}, {"type": "Blood", "test": "serum tryptase level", "code": 34484, "fasting": "n/a", "fastingHours": null, "special": "", "indication": "", "morningDraw": "", "questName": "Tryptase"}, {"type": "Blood", "test": "Folic Acid", "code": 466, "fasting": "n/a", "fastingHours": null, "special": "", "indication": "", "morningDraw": "", "questName": "Folate, Serum"}, {"type": "Blood", "test": "Vitamin B1", "code": 5042, "fasting": "n/a", "fastingHours": null, "special": "", "indication": "", "morningDraw": "", "questName": "Vitamin B1 (Thiamine), Blood, LC/MS/MS"}, {"type": "Blood", "test": "Selenium", "code": 5507, "fasting": "n/a", "fastingHours": null, "special": "", "indication": "", "morningDraw": "", "questName": "Selenium"}, {"type": "Blood", "test": "Aluminum", "code": 2958, "fasting": "n/a", "fastingHours": null, "special": "", "indication": "", "morningDraw": "", "questName": "Aluminum"}, {"type": "Blood", "test": "Thyroid Cascading Reflex", "code": 15102, "fasting": "No", "fastingHours": null, "special": "No fasting required. Delay draw 3 days after fluorescein dye angiography (2 weeks if on hemodialysis). Biotin supplements may interfere", "indication": "Thyroid screening / hypo- and hyperthyroidism (TSH, reflexing to Free T4, then TPO Ab or Free T3 as needed)", "morningDraw": "No", "questName": "Thyroid Cascading Reflex"}, {"type": "Urine", "test": "N-Methylhistamine, 24 Hour, Urine", "code": 39559, "fasting": "", "fastingHours": null, "special": "", "indication": "Mast Cell", "morningDraw": "", "questName": "N-Methylhistamine, 24 Hour, Urine"}, {"type": "Urine", "test": "2,3-Dinor-11 Beta-Prostaglandin F2 Alpha, 24 Hour, Urine", "code": 10109, "fasting": "", "fastingHours": null, "special": "", "indication": "Mast Cell", "morningDraw": "", "questName": "2,3-Dinor-11 Beta-Prostaglandin F2 Alpha, 24 Hour, Urine"}]
 ;
 const ALIASES = {
   "cbc": "cbc (includes differential and platelets)",
@@ -117,6 +118,11 @@ const ALIASES = {
   "tsh w reflex": "tsh with reflex to free t4",
   "tsh with reflex": "tsh with reflex to free t4",
   "tsh reflex t4": "tsh with reflex to free t4",
+  "thyroid cascade": "thyroid cascading reflex",
+  "thyroid cascading": "thyroid cascading reflex",
+  "thyroid cascading index": "thyroid cascading reflex",
+  "thyroid reflex": "thyroid cascading reflex",
+  "tsh cascade": "thyroid cascading reflex",
   "vitamin d": "vitamin d",
   "vit d": "vitamin d",
   "vit. d": "vitamin d",
@@ -142,8 +148,9 @@ const ALIASES = {
   "quantiferon gold": "quantiferon",
   "qft": "quantiferon",
   "tb test": "quantiferon",
-  "ana": "immunoglobulins ana",
-  "antinuclear antibody": "immunoglobulins ana",
+  "ana": "ana screen",
+  "antinuclear antibody": "ana screen",
+  "immunoglobulins ana": "ana screen",
   "asma": "asma",
   "ama": "ama",
   "tibc": "tibc",
@@ -151,6 +158,9 @@ const ALIASES = {
   "iron studies": "iron, tibc and ferritin panel",
   "zinc": "zinc",
   "hiv": "hiv",
+  "hiv screen": "hiv",
+  "hiv 4th gen": "hiv",
+  "hiv ag/ab": "hiv",
   "ggt": "gamma glutamyl transferase (ggt)",
   "igg": "igg",
   "igm": "igm",
@@ -199,6 +209,7 @@ const ALIASES = {
   "serum tryptase": "serum tryptase level",
   "folate": "folic acid",
   "folic acid": "folic acid",
+  "serum folate": "folic acid",
   "b1": "vitamin b1",
   "thiamine": "vitamin b1",
   "selenium": "selenium",
@@ -207,31 +218,72 @@ const ALIASES = {
 }
 ;
 
+// Extra names that should find a test: Quest's order-list spellings (as they
+// appear on a Quest requisition) mapped to the test's Quest name.
+const ORDER_NAMES = {
+  "cbc (includes diff/plt)": "CBC (includes Differential and Platelets)",
+  "tissue transglutaminase ab, iga": "Tissue Transglutaminase (tTG) Antibody (IgA)",
+  "immunoglobulin a (iga)": "IgA",
+  "vitamin d,25-oh,total,ia": "Vitamin D, 25-Hydroxy, Total, Immunoassay",
+  "vitamin b12 (routine)": "Vitamin B12 (Cobalamin)",
+  "helicobacter pylori ag, eia, stool": "Helicobacter pylori Antigen, EIA, Stool",
+  "c-reactive protein": "C-Reactive Protein (CRP)"
+};
+
 function norm(s){
-  return s.toLowerCase()
+  return String(s).toLowerCase()
     .replace(/[.:]+$/g, '')
+    .replace(/\s*,\s*/g, ',')
     .replace(/\s+/g, ' ')
     .trim();
 }
 
-// Build lookup index once
-const byExact = new Map(); // normalized test name -> [entries]
-DATA.forEach(e => {
-  const key = norm(e.test);
-  if(!byExact.has(key)) byExact.set(key, []);
-  byExact.get(key).push(e);
-});
+function displayName(e){ return e.questName || e.test; }
 
+// Build lookup index once: both your short names and Quest's full names
+const byExact = new Map(); // normalized name -> [entries]
+function addKey(key, e){
+  key = norm(key);
+  if(!byExact.has(key)) byExact.set(key, []);
+  const list = byExact.get(key);
+  if(!list.includes(e)) list.push(e);
+}
+DATA.forEach(e => addKey(e.test, e));          // your names first, so they win ties
+DATA.forEach(e => { if(e.questName) addKey(e.questName, e); });
+const ALIAS_MAP = new Map();
+Object.entries(ALIASES).forEach(([k, v]) => ALIAS_MAP.set(norm(k), norm(v)));
+Object.entries(ORDER_NAMES).forEach(([k, v]) => ALIAS_MAP.set(norm(k), norm(v)));
+
+function exactLookup(term){
+  const key = norm(term);
+  if(byExact.has(key)) return byExact.get(key);
+  const target = ALIAS_MAP.get(key);
+  if(target && byExact.has(target)) return byExact.get(target);
+  return null;
+}
+
+// New lines and semicolons always separate tests. Commas separate tests too,
+// except when the comma is part of a full test name (e.g. "Calprotectin, Stool").
 function splitInput(raw){
-  return raw
-    .split(/[\n,;]+/)
-    .map(s => s.trim())
-    .filter(Boolean);
+  const terms = [];
+  raw.split(/[\n;]+/).forEach(line => {
+    const parts = line.split(',').map(s => s.trim()).filter(Boolean);
+    let i = 0;
+    while(i < parts.length){
+      let j = parts.length;
+      for(; j > i + 1; j--){
+        if(exactLookup(parts.slice(i, j).join(', '))) break;
+      }
+      terms.push(parts.slice(i, j).join(', '));
+      i = j;
+    }
+  });
+  return terms;
 }
 
 function wordOverlapScore(a, b){
-  const aw = new Set(a.split(/\s+/).filter(w => w.length > 1));
-  const bw = new Set(b.split(/\s+/).filter(w => w.length > 1));
+  const aw = new Set(a.split(/[\s,]+/).filter(w => w.length > 1));
+  const bw = new Set(b.split(/[\s,]+/).filter(w => w.length > 1));
   if(aw.size === 0 || bw.size === 0) return 0;
   let hits = 0;
   aw.forEach(w => { if(bw.has(w)) hits++; });
@@ -242,28 +294,23 @@ function findMatches(term){
   const key = norm(term);
   if(!key) return [];
 
-  // 1. exact test name match
-  if(byExact.has(key)) return byExact.get(key);
+  // 1. exact name (yours or Quest's) or alias
+  const exact = exactLookup(term);
+  if(exact) return exact;
 
-  // 2. alias match
-  if(ALIASES[key] && byExact.has(ALIASES[key])) return byExact.get(ALIASES[key]);
-
-  // 3. alias match where alias key is stripped of trailing punctuation already normalized
-  // 4. substring match (term is substring of a test name, or vice versa)
+  // 2. substring match against either name
   let candidates = [];
   DATA.forEach(e => {
-    const t = norm(e.test);
-    if(t.includes(key) || key.includes(t)){
-      candidates.push(e);
-    }
+    const names = [norm(e.test)];
+    if(e.questName) names.push(norm(e.questName));
+    if(names.some(t => t.includes(key) || key.includes(t))) candidates.push(e);
   });
   if(candidates.length) return candidates;
 
-  // 5. fuzzy word-overlap fallback
+  // 3. fuzzy word-overlap fallback
   let best = null, bestScore = 0;
   DATA.forEach(e => {
-    const t = norm(e.test);
-    const score = wordOverlapScore(key, t);
+    const score = Math.max(wordOverlapScore(key, norm(e.test)), e.questName ? wordOverlapScore(key, norm(e.questName)) : 0);
     if(score > bestScore){ bestScore = score; best = e; }
   });
   if(best && bestScore >= 0.5) return [best];
@@ -288,6 +335,11 @@ function fastLabel(fasting, hours){
 
 function questSearchLink(term){
   return 'https://testdirectory.questdiagnostics.com/test/results?q=' + encodeURIComponent(term);
+}
+
+function shortNameLine(m){
+  return (m.questName && norm(m.questName) !== norm(m.test))
+    ? `<div class="r-short">Your list: ${escapeHtml(m.test.replace(/:+$/, ''))}</div>` : '';
 }
 
 function render(terms){
@@ -316,7 +368,8 @@ function render(terms){
       const rows = matches.map(m => {
         const fl = fastLabel(m.fasting, m.fastingHours);
         return `<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--amb-line);">
-          <div class="r-top"><div class="r-name">${escapeHtml(m.test)}</div><div class="r-code${m.code ? ' copyable' : ''}"${m.code ? ` data-code="${m.code}" title="Click to copy code"` : ''}>${m.code ?? '—'}</div></div>
+          <div class="r-top"><div class="r-name">${escapeHtml(displayName(m))}</div><div class="r-code${m.code ? ' copyable' : ''}"${m.code ? ` data-code="${m.code}" title="Click to copy code"` : ''}>${m.code ?? '—'}</div></div>
+          ${shortNameLine(m)}
           ${fl ? `<span class="r-fast ${fastClass(m.fasting)}">${fl}</span>` : ''}
           ${m.indication ? `<div class="r-detail">${escapeHtml(m.indication)}</div>` : ''}
         </div>`;
@@ -326,22 +379,23 @@ function render(terms){
         <div class="r-warn">Your reference list has more than one entry for this test with different codes — confirm which one applies before ordering.</div>
         ${rows}
       `;
-      summaryLines.push(`- ${term}: AMBIGUOUS — ${matches.map(m=>m.code).join(' or ')}`);
+      summaryLines.push(`- ${term}: AMBIGUOUS — ${matches.map(m=>`${displayName(m)} ${m.code}`).join(' or ')}`);
     } else {
       const m = matches[0];
       item.className = 'result-item';
       const fl = fastLabel(m.fasting, m.fastingHours);
       item.innerHTML = `
         <div class="r-top">
-          <div class="r-name">${escapeHtml(m.test)}</div>
+          <div class="r-name">${escapeHtml(displayName(m))}</div>
           <div class="r-code${m.code ? ' copyable' : ''}"${m.code ? ` data-code="${m.code}" title="Click to copy code"` : ''}>${m.code ?? 'code not on file'}</div>
         </div>
+        ${shortNameLine(m)}
         ${fl ? `<span class="r-fast ${fastClass(m.fasting)}">${fl}</span>` : ''}
         ${m.indication ? `<div class="r-detail">${escapeHtml(m.indication)}</div>` : ''}
         ${m.special ? `<div class="r-detail">${escapeHtml(m.special)}</div>` : ''}
         ${m.code === null ? `<div class="r-link"><a href="${questSearchLink(m.test)}" target="_blank" rel="noopener">No code on file — search Quest Test Directory →</a></div>` : ''}
       `;
-      let summaryLine = `- ${m.test}, ${m.code ?? 'no code on file'}`;
+      let summaryLine = `- ${displayName(m)}, ${m.code ?? 'no code on file'}`;
       if(f_needsFastingNote(m.fasting)) summaryLine += `, fasting required`;
       summaryLines.push(summaryLine);
     }
